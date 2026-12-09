@@ -100,7 +100,7 @@ header .logo-icon img{width:31px;height:31px;object-fit:contain;image-rendering:
 header .logo-icon::after{content:"";position:absolute;inset:-40%;background:linear-gradient(110deg,transparent 30%,#d2acff35 48%,transparent 66%);transform:translateX(-115%);animation:bookShimmer 5s ease-in-out infinite;pointer-events:none}
 @keyframes bookShimmer{0%,24%{transform:translateX(-115%)}52%,100%{transform:translateX(115%)}}
 @media(prefers-reduced-motion:reduce){header .logo-icon::after{animation:none}}
-.edition-control{border:1px solid #3e3656;border-radius:100px;padding:5px 9px 5px 12px;background:#201b30;color:#bdb5df;display:flex;align-items:center;gap:7px;font-weight:700;font-size:12px}
+.edition-control{white-space:nowrap;border:1px solid #3e3656;border-radius:100px;padding:5px 9px 5px 12px;background:#201b30;color:#bdb5df;display:flex;align-items:center;gap:7px;font-weight:700;font-size:12px}
 .edition-control select{font:inherit;border:0;outline:0;background:#302741;color:#e9ddff;border-radius:100px;padding:5px 7px;cursor:pointer}
 .edition-control select option{background:#201b30;color:#f4eafa}
 .wizard-back{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#332442,#241c31);border:1px solid #745991;color:#e9d9ff;border-radius:12px;padding:12px 18px;margin:0 0 26px;font-size:14px;font-weight:800;box-shadow:0 8px 21px #0004;transition:transform .2s,border-color .2s,background .2s}
@@ -109,12 +109,12 @@ header .logo-icon::after{content:"";position:absolute;inset:-40%;background:line
 .wizard-step-label{display:inline-flex;align-items:center;justify-content:center;background:#352546;border:1px solid #67478d;border-radius:100px;padding:10px 17px;color:#dabdff;font-size:15px;font-weight:800;letter-spacing:1.7px;margin:0 auto 20px}
 #stage-one .wizard-kicker,#stage-one .wizard-footnote{display:none}
 footer,.footer-card{display:none!important}
-@media(max-width:560px){header .head-right{gap:7px}.edition-control{font-size:11px;padding:4px 6px}.edition-control select{padding:5px}.wizard-back{font-size:13px;padding:11px 14px}.wizard-step-label{font-size:13px}}
+@media(max-width:560px){.edition-control span{display:none}header .head-right{gap:7px}.edition-control{font-size:11px;padding:4px 6px}.edition-control select{padding:5px}.wizard-back{font-size:13px;padding:11px 14px}.wizard-step-label{font-size:13px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="logo"><div class="logo-icon"><img src="./assets/enchanted_book.png?v=2" width="31" height="31" alt=""></div>Enchantly</div><div class="head-right"><label class="edition-control"><span>Minecraft</span><select id="minecraft-edition" aria-label="Minecraft edition"><option value="java">Java</option><option value="bedrock">Bedrock</option></select></label><select id="language" class="lang" aria-label="Language / Idioma">
+<header><div class="logo"><div class="logo-icon"><img src="./assets/enchanted_book.png?v=2" width="31" height="31" alt=""></div>Enchantly</div><div class="head-right"><label class="edition-control"><span>Minecraft Java / Bedrock</span><select id="minecraft-edition" aria-label="Minecraft edition"><option value="java">Java</option><option value="bedrock">Bedrock</option></select></label><select id="language" class="lang" aria-label="Language / Idioma">
 <option value="es">🇲🇽 Español</option><option value="en">🇺🇸 English</option><option value="pt">🇧🇷 Português (BR)</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="it">🇮🇹 Italiano</option><option value="ru">🇷🇺 Русский</option><option value="pl">🇵🇱 Polski</option><option value="ja">🇯🇵 日本語</option><option value="zh">🇨🇳 简体中文</option></select></div></header>
 <section class="hero"><div class="eyebrow" data-i="eyebrow">✦ ENCANTAMIENTOS SIN DESPERDICIAR XP</div><h1><span data-i="heroA">Tu equipo.</span><br><span class="gradient" data-i="heroB">Menos niveles.</span></h1><p data-i="heroText">Elige tu objeto y sus encantamientos. Enchantly encuentra el mejor orden para combinarlos en el yunque.</p></section>
 
@@ -143,7 +143,7 @@ footer,.footer-card{display:none!important}
 <h1>Tu plan está <em>listo.</em></h1><div class="wizard-result-item" id="result-item"></div>
 <div class="wizard-stats" id="wizard-stats"></div><div id="wizard-status" class="wizard-error" hidden></div><div class="wizard-steps-intro"><span>✦</span><strong id="wizard-guide-title">Orden de combinación</strong><small id="wizard-guide-subtitle">Coloca cada objeto en el lado indicado</small></div><div class="wizard-steps" id="wizard-steps"></div>
 <button class="wizard-primary" id="wizard-copy">Copiar pasos ↗</button>
-<button type="button" class="wizard-new-item" id="wizard-new-item">✦ Encantar otro objeto <span aria-hidden="true">→</span></button><p class="wizard-footnote">El orden izquierdo + derecho del yunque importa.</p>
+<button type="button" class="wizard-new-item" id="wizard-new-item">✦ Encantar otro objeto <span aria-hidden="true">→</span></button>
 </section>
 </main>
 <div id="item-dialog" class="wizard-hidden" role="dialog" aria-modal="true" aria-label="Galería de objetos">
