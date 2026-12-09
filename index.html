@@ -110,11 +110,11 @@ header .logo-icon::after{content:"";position:absolute;inset:-40%;background:line
 #stage-one .wizard-kicker,#stage-one .wizard-footnote{display:none}
 footer,.footer-card{display:none!important}
 @media(max-width:560px){.edition-control span{display:none}header .head-right{gap:7px}.edition-control{font-size:11px;padding:4px 6px}.edition-control select{padding:5px}.wizard-back{font-size:13px;padding:11px 14px}.wizard-step-label{font-size:13px}}
-</style>
+.edition-badge{display:inline-flex;align-items:center;white-space:nowrap;padding:10px 15px;font-size:12px}.head-right .edition-badge{color:#d6c6ed;border-color:#4d3d63;background:#241c33}@media(max-width:520px){.edition-badge{font-size:10px;padding:8px 9px}}</style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="logo"><div class="logo-icon"><img src="./assets/enchanted_book.png?v=2" width="31" height="31" alt=""></div>Enchantly</div><div class="head-right"><label class="edition-control"><span>Minecraft Java / Bedrock</span><select id="minecraft-edition" aria-label="Minecraft edition"><option value="java">Java</option><option value="bedrock">Bedrock</option></select></label><select id="language" class="lang" aria-label="Language / Idioma">
+<header><div class="logo"><div class="logo-icon"><img src="./assets/enchanted_book.png?v=2" width="31" height="31" alt=""></div>Enchantly</div><div class="head-right"><span class="pill edition-badge">Minecraft Java / Bedrock</span><select id="language" class="lang" aria-label="Language / Idioma">
 <option value="es">🇲🇽 Español</option><option value="en">🇺🇸 English</option><option value="pt">🇧🇷 Português (BR)</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="it">🇮🇹 Italiano</option><option value="ru">🇷🇺 Русский</option><option value="pl">🇵🇱 Polski</option><option value="ja">🇯🇵 日本語</option><option value="zh">🇨🇳 简体中文</option></select></div></header>
 <section class="hero"><div class="eyebrow" data-i="eyebrow">✦ ENCANTAMIENTOS SIN DESPERDICIAR XP</div><h1><span data-i="heroA">Tu equipo.</span><br><span class="gradient" data-i="heroB">Menos niveles.</span></h1><p data-i="heroText">Elige tu objeto y sus encantamientos. Enchantly encuentra el mejor orden para combinarlos en el yunque.</p></section>
 
@@ -239,7 +239,7 @@ function browserLocale(){
  return normalizeLocale(primary);
 }
 let language=(localStorage.getItem('enchantly-lang')&&supportedLangs.includes(localStorage.getItem('enchantly-lang')))?localStorage.getItem('enchantly-lang'):browserLocale(),chosen='sword',selected=new Map(),lastSteps=[],lastCost=0,lastPoints=0;
-let minecraftEdition=localStorage.getItem('enchantly-edition')==='bedrock'?'bedrock':'java';
+let minecraftEdition='java';
 function l10(key){return localePacks[language]?.ui?.[key]||localePacks.en?.ui?.[key]||key}
 const q=id=>document.getElementById(id);
 function t(key){return l10(key)!==key?l10(key):(I[language]?.[key]||I.en[key]||key)}
@@ -462,7 +462,7 @@ function localizeWizard(){
  if(!prev&&selected.size)compute();
 }
 el('language').addEventListener('change',()=>localizeWizard());
-const editionSelect=el('minecraft-edition');editionSelect.value=minecraftEdition;editionSelect.onchange=()=>{minecraftEdition=editionSelect.value;localStorage.setItem('enchantly-edition',minecraftEdition);selected.clear();lastSteps=[];renderEnch();stage(1)};
+// One combined edition badge: calculations default to the Java anvil model.
 nextPreview(true);localizeWizard();stage(1);
 })();
 </script></body></html>
