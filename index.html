@@ -93,26 +93,43 @@ body:has(#item-dialog:not(.wizard-hidden)){overflow:hidden}
 .anvil-enchantment-list{font-size:10px;line-height:1.4;color:#bba0e7;overflow-wrap:anywhere}
 .anvil-step-foot{font-size:11px;color:#c4a8e5;line-height:1.5;text-align:center;background:#2b2339;border:1px solid #423451;border-radius:9px;padding:9px;margin-top:14px;overflow-wrap:anywhere}
 @media(max-width:640px){.wizard-step.anvil-step{padding:13px 8px}.anvil-equation{grid-template-columns:minmax(0,1fr) 13px minmax(0,1fr) 18px minmax(0,1fr);gap:2px}.anvil-slot{width:52px;height:52px;border-width:2px}.anvil-slot .wizard-icon{width:41px;height:41px;background-size:164px 164px}.anvil-slot .wizard-standalone-icon,.anvil-book-image{width:41px;height:41px}.anvil-operator{height:52px;font-size:16px}.anvil-operator.anvil-arrow{font-size:17px}.anvil-ingredient-label{font-size:10px}.anvil-caption{font-size:9px}.anvil-steps-intro small{flex-basis:100%}}
-.wizard-new-item{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:15px 18px;margin-top:-3px;border-radius:13px;background:#211b2d;border:1px solid #6f578c;color:#d7c0ff;font-weight:800;font-size:13px;transition:background .2s,border-color .2s,transform .2s}.wizard-new-item:hover{background:#30243e;border-color:#b698ef;transform:translateY(-2px)}.wizard-new-item span{font-size:17px}.wizard-new-item:focus-visible{outline:2px solid #d4b6ff;outline-offset:3px}</style>
+.wizard-new-item{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:15px 18px;margin-top:-3px;border-radius:13px;background:#211b2d;border:1px solid #6f578c;color:#d7c0ff;font-weight:800;font-size:13px;transition:background .2s,border-color .2s,transform .2s}.wizard-new-item:hover{background:#30243e;border-color:#b698ef;transform:translateY(-2px)}.wizard-new-item span{font-size:17px}.wizard-new-item:focus-visible{outline:2px solid #d4b6ff;outline-offset:3px}
+/* Minimal layout polish: no promotional copy or page footer. */
+header .logo-icon{position:relative;overflow:hidden;display:grid;place-items:center;flex:none}
+header .logo-icon img{width:31px;height:31px;object-fit:contain;image-rendering:pixelated;position:relative;z-index:1;filter:drop-shadow(0 0 6px #c9a0ff70)}
+header .logo-icon::after{content:"";position:absolute;inset:-40%;background:linear-gradient(110deg,transparent 30%,#d2acff35 48%,transparent 66%);transform:translateX(-115%);animation:bookShimmer 5s ease-in-out infinite;pointer-events:none}
+@keyframes bookShimmer{0%,24%{transform:translateX(-115%)}52%,100%{transform:translateX(115%)}}
+@media(prefers-reduced-motion:reduce){header .logo-icon::after{animation:none}}
+.edition-control{border:1px solid #3e3656;border-radius:100px;padding:5px 9px 5px 12px;background:#201b30;color:#bdb5df;display:flex;align-items:center;gap:7px;font-weight:700;font-size:12px}
+.edition-control select{font:inherit;border:0;outline:0;background:#302741;color:#e9ddff;border-radius:100px;padding:5px 7px;cursor:pointer}
+.edition-control select option{background:#201b30;color:#f4eafa}
+.wizard-back{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#332442,#241c31);border:1px solid #745991;color:#e9d9ff;border-radius:12px;padding:12px 18px;margin:0 0 26px;font-size:14px;font-weight:800;box-shadow:0 8px 21px #0004;transition:transform .2s,border-color .2s,background .2s}
+.wizard-back:hover{transform:translateY(-2px);border-color:#c6a3ff;background:#39284f}
+.wizard-back:focus-visible{outline:2px solid #c6a3ff;outline-offset:3px}
+.wizard-step-label{display:inline-flex;align-items:center;justify-content:center;background:#352546;border:1px solid #67478d;border-radius:100px;padding:10px 17px;color:#dabdff;font-size:15px;font-weight:800;letter-spacing:1.7px;margin:0 auto 20px}
+#stage-one .wizard-kicker,#stage-one .wizard-footnote{display:none}
+footer,.footer-card{display:none!important}
+@media(max-width:560px){header .head-right{gap:7px}.edition-control{font-size:11px;padding:4px 6px}.edition-control select{padding:5px}.wizard-back{font-size:13px;padding:11px 14px}.wizard-step-label{font-size:13px}}
+</style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="logo"><div class="logo-icon">✦</div>Enchantly</div><div class="head-right"><span class="pill">✧ Minecraft Java</span><select id="language" class="lang" aria-label="Language / Idioma">
+<header><div class="logo"><div class="logo-icon"><img src="./assets/enchanted_book.png?v=2" width="31" height="31" alt=""></div>Enchantly</div><div class="head-right"><label class="edition-control"><span>Minecraft</span><select id="minecraft-edition" aria-label="Minecraft edition"><option value="java">Java</option><option value="bedrock">Bedrock</option></select></label><select id="language" class="lang" aria-label="Language / Idioma">
 <option value="es">🇲🇽 Español</option><option value="en">🇺🇸 English</option><option value="pt">🇧🇷 Português (BR)</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="it">🇮🇹 Italiano</option><option value="ru">🇷🇺 Русский</option><option value="pl">🇵🇱 Polski</option><option value="ja">🇯🇵 日本語</option><option value="zh">🇨🇳 简体中文</option></select></div></header>
 <section class="hero"><div class="eyebrow" data-i="eyebrow">✦ ENCANTAMIENTOS SIN DESPERDICIAR XP</div><h1><span data-i="heroA">Tu equipo.</span><br><span class="gradient" data-i="heroB">Menos niveles.</span></h1><p data-i="heroText">Elige tu objeto y sus encantamientos. Enchantly encuentra el mejor orden para combinarlos en el yunque.</p></section>
 
 <main id="wizard">
 <section id="stage-one" class="wizard-stage">
-<div class="wizard-kicker">✦ ENCHANTLY ✦</div>
+
 <h1>¿Qué quieres <em>encantar?</em></h1>
 <p>Selecciona un objeto para comenzar</p>
 <button id="show-gallery" class="hero-tile" aria-label="Abrir galería de objetos"><span id="hero-art">⚔️</span><strong id="hero-name">Espada</strong><small>✦ Haz clic para elegir</small></button>
 <div id="hero-dots"></div>
-<p class="wizard-footnote">Minecraft Java · Encantamientos sin complicaciones</p>
+
 </section>
 <section id="stage-two" class="wizard-stage wizard-hidden">
 <button class="wizard-back" id="go-back">← Cambiar objeto</button>
-<div class="wizard-kicker">✦ PASO 02</div>
+<div class="wizard-kicker wizard-step-label">✦ PASO 02</div>
 <h1>¿Qué encantamientos <em>le pondrás?</em></h1>
 <button id="change-item" class="selected-tile"><span id="chosen-art"></span><strong id="chosen-name"></strong><small>Editar ↗</small></button>
 <div class="ench-box"><div class="ench-heading"><div><strong>Encantamientos disponibles</strong><small>Elige un encantamiento y después su nivel</small></div><span id="ench-count">0</span></div>
@@ -122,7 +139,7 @@ body:has(#item-dialog:not(.wizard-hidden)){overflow:hidden}
 <button class="wizard-primary" id="wizard-calc" disabled>✦ Calcular mejor orden <span>→</span></button>
 </section>
 <section id="stage-three" class="wizard-stage wizard-hidden">
-<button class="wizard-back" id="wizard-edit">← Editar encantamientos</button><div class="wizard-kicker">✦ RESULTADO</div>
+<button class="wizard-back" id="wizard-edit">← Editar encantamientos</button><div class="wizard-kicker wizard-step-label">✦ RESULTADO</div>
 <h1>Tu plan está <em>listo.</em></h1><div class="wizard-result-item" id="result-item"></div>
 <div class="wizard-stats" id="wizard-stats"></div><div id="wizard-status" class="wizard-error" hidden></div><div class="wizard-steps-intro"><span>✦</span><strong id="wizard-guide-title">Orden de combinación</strong><small id="wizard-guide-subtitle">Coloca cada objeto en el lado indicado</small></div><div class="wizard-steps" id="wizard-steps"></div>
 <button class="wizard-primary" id="wizard-copy">Copiar pasos ↗</button>
@@ -140,7 +157,7 @@ body:has(#item-dialog:not(.wizard-hidden)){overflow:hidden}
 </div>
 <div class="stack"><section class="card" id="resultsCard"><div class="card-title"><span class="number">✦</span><div><h2 data-i="yourPlan">Tu plan de encantamiento</h2><small data-i="planHelp">Paso a paso, sin improvisar</small></div></div><div id="resultEmpty" class="result-empty"><div class="orb"><img class="orb-texture" alt="" src="assets/enchanted_book.png?v=2" width="70" height="70"></div><h3 data-i="ready">Tu yunque está listo</h3><p data-i="readyHelp">Selecciona un objeto y sus encantamientos para descubrir el orden más eficiente.</p></div><div id="results" class="results"><div class="metrics"><div class="metric"><strong id="cost">0</strong><small data-i="totalLevels">Niveles totales</small></div><div class="metric"><strong id="points">0</strong><small data-i="xpPoints">Puntos XP</small></div><div class="metric"><strong id="stepCount">0</strong><small data-i="combines">Combinaciones</small></div></div><div class="status" id="resultStatus"></div><div class="section-label" data-i="order">ORDEN DE COMBINACIÓN</div><div id="steps" class="steps"></div><p class="note" data-i="reminder">Coloca cada ingrediente en el lado indicado del yunque. Invertirlos puede cambiar el costo.</p><button class="linkbutton" id="copy" data-i="copy">📋 Copiar pasos</button></div></section><section class="card"><div class="card-title"><span class="number">?</span><div><h2 data-i="why">¿Por qué cambia el precio?</h2></div></div><p class="note" data-i="explain">Cada vez que usas el yunque aumenta la penalización por trabajo previo: 0, 1, 3, 7, 15, 31... Juntar libros primero puede ahorrarte muchos niveles. En Java supervivencia, una operación de 40 o más niveles es demasiado cara.</p><a class="about-link tiny" target="_blank" rel="noopener" href="https://minecraft.wiki/w/Anvil_mechanics" data-i="source">Consultar mecánicas del yunque ↗</a></section></div>
 </main>
-<footer><div class="footer-card"><b data-i="simple">Hecha para ser simple 💜</b><span data-i="simpleText">Una herramienta gratuita creada por diversión. Sin anuncios, cuentas, botones engañosos ni archivos enviados a servidores. Los cálculos se hacen en tu navegador.</span></div><span>Enchantly · <a class="about-link" href="https://github.com/angelcontreras0/Enchantly" target="_blank" rel="noopener">GitHub</a> · <span data-i="notOfficial">No oficial. No afiliada a Mojang ni Microsoft.</span></span></footer>
+
 </div>
 <script>
 'use strict';
@@ -222,6 +239,7 @@ function browserLocale(){
  return normalizeLocale(primary);
 }
 let language=(localStorage.getItem('enchantly-lang')&&supportedLangs.includes(localStorage.getItem('enchantly-lang')))?localStorage.getItem('enchantly-lang'):browserLocale(),chosen='sword',selected=new Map(),lastSteps=[],lastCost=0,lastPoints=0;
+let minecraftEdition=localStorage.getItem('enchantly-edition')==='bedrock'?'bedrock':'java';
 function l10(key){return localePacks[language]?.ui?.[key]||localePacks.en?.ui?.[key]||key}
 const q=id=>document.getElementById(id);
 function t(key){return l10(key)!==key?l10(key):(I[language]?.[key]||I.en[key]||key)}
@@ -233,7 +251,7 @@ function xpPointsFor(level){if(level<=16)return level*level+6*level;if(level<=31
 function xpForStep(level){return Math.round(xpPointsFor(level))}
 function translate(){document.documentElement.lang=language;q('language').value=language;document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i)});q('search').placeholder=t('search');renderItems();renderEnchants();if(lastSteps.length)showResult()}
 function renderItems(){q('items').replaceChildren(...items.map(x=>{const b=document.createElement('button');b.type='button';b.className='item'+(chosen===x[0]?' active':'');b.setAttribute('aria-pressed',chosen===x[0]);b.innerHTML='<span class="glyph"><img class="item-texture" alt="" src="'+spriteData[items.findIndex(v=>v[0]===x[0])]+'"></span><span></span>';b.lastChild.textContent=nameItem(x[0]);b.onclick=()=>{chosen=x[0];selected.clear();hideResult();renderItems();renderEnchants()};return b}))}
-function available(){return E.filter(e=>e[5].split(' ').includes(chosen))}
+function available(){return E.filter(e=>e[5].split(' ').includes(chosen)&&(minecraftEdition!=='bedrock'||e[0]!=='sweeping'))}
 function renderEnchants(){const s=q('search').value.trim().toLocaleLowerCase();const filtered=available().filter(e=>(ename(e)+' '+e[2]+' '+e[1]).toLocaleLowerCase().includes(s));const box=q('enchants');box.replaceChildren();filtered.forEach(e=>{const active=selected.has(e[0]);const b=document.createElement('button');b.type='button';b.className='enchant'+(active?' active':'');b.setAttribute('aria-pressed',String(active));const level=selected.get(e[0])||e[3];b.innerHTML='<span class="book"><img class="book-texture" alt="" src="assets/enchanted_book.png?v=2" width="40" height="40"></span><span class="names"><strong></strong><small></small></span><span class="check">'+(active?'✓':'')+'</span>';b.querySelector('strong').textContent=ename(e);b.querySelector('small').textContent=roman(level)+(e[3]>1?' / '+roman(e[3]):'');b.onclick=()=>{if(active)selected.delete(e[0]);else{const conflict=available().find(other=>selected.has(other[0])&&incompatible(e,other));if(conflict){notify(t('conflict')+' '+ename(e)+' / '+ename(conflict));return}selected.set(e[0],e[3])}hideResult();renderEnchants()};box.appendChild(b);if(active&&e[3]>1){const control=document.createElement('select');control.className='level-select';control.setAttribute('aria-label',ename(e));control.style.cssText='background:#201b33;color:#e7dafa;border:1px solid #6e5395;border-radius:8px;padding:5px;margin-left:0;min-width:55px';for(let n=1;n<=e[3];n++){const o=document.createElement('option');o.value=n;o.textContent=roman(n);o.selected=n===level;control.appendChild(o)}control.onchange=ev=>{selected.set(e[0],Number(ev.target.value));hideResult();renderEnchants()};b.querySelector('.check').remove();b.appendChild(control)}});if(!filtered.length){const msg=document.createElement('div');msg.className='empty-filter';msg.textContent=t('searched');box.appendChild(msg)}q('selectedCount').textContent=selected.size+' '+t('selected')}
 function incompatible(a,b){if(a[6]&&a[6]===b[6])return true;return (a[0]==='riptide'&&b[0]==='channeling')||(b[0]==='riptide'&&a[0]==='channeling')}
 function hideResult(){q('results').classList.remove('visible');q('resultEmpty').classList.remove('hidden');lastSteps=[]}
@@ -247,7 +265,7 @@ function formatAnvilPart(part,ench){
  return {kind:part.kind,mask:part.mask,uses:part.uses,title:gear?nameItem(chosen):(enchantments.length===1?enchantments[0]:t('book')),enchantments:enchantments}
 }
 function solve(){
- const ench=Array.from(selected).map(([id,level])=>{const e=E.find(x=>x[0]===id);return{id,level,cost:e[4]*level,name:ename(e)}});const n=ench.length;
+ const ench=Array.from(selected).map(([id,level])=>{const e=E.find(x=>x[0]===id);return{id,level,cost:(minecraftEdition==='bedrock'&&id==='impaling'?1:e[4])*level,name:ename(e)}});const n=ench.length;
  if(!n)return null;
  const count=1<<n,full=count-1,mode=q('optimize').value,initialUses=+q('uses').value;
  const mCost=mask=>{let sum=0;for(let i=0;i<n;i++)if(mask&(1<<i))sum+=ench[i].cost;return sum};
@@ -444,6 +462,7 @@ function localizeWizard(){
  if(!prev&&selected.size)compute();
 }
 el('language').addEventListener('change',()=>localizeWizard());
+const editionSelect=el('minecraft-edition');editionSelect.value=minecraftEdition;editionSelect.onchange=()=>{minecraftEdition=editionSelect.value;localStorage.setItem('enchantly-edition',minecraftEdition);selected.clear();lastSteps=[];renderEnch();stage(1)};
 nextPreview(true);localizeWizard();stage(1);
 })();
 </script></body></html>
