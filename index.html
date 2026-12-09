@@ -244,7 +244,7 @@ function l10(key){return localePacks[language]?.ui?.[key]||localePacks.en?.ui?.[
 const q=id=>document.getElementById(id);
 function t(key){return l10(key)!==key?l10(key):(I[language]?.[key]||I.en[key]||key)}
 function nameItem(key){const x=items.find(a=>a[0]===key);return localePacks[language]?.items?.[key]|| (x?(language==='es'?x[2]:x[3]):key)}
-function ename(e){return localePacks[language]?.ench?.[e[0]]||(language==='es'?e[1]:e[2])}
+function ename(e){const name=localePacks[language]?.ench?.[e[0]]||(language==='es'?e[1]:e[2]);return e[0]==='sweeping'?name+' (Java)':name}
 function roman(n){return ['','I','II','III','IV','V'][n]||String(n)}
 function costPenalty(uses){return Math.pow(2,uses)-1}
 function xpPointsFor(level){if(level<=16)return level*level+6*level;if(level<=31)return 2.5*level*level-40.5*level+360;return 4.5*level*level-162.5*level+2220}
