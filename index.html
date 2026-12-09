@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#11131c">
 <meta name="description" content="Enchantly: encuentra el mejor orden para combinar encantamientos de Minecraft Java sin desperdiciar niveles.">
 <title>Enchantly</title>
+<script src="./translations.js?v=1"></script>
 <link rel="icon" type="image/png" href="./assets/enchanted_book.png?v=2">
 <link rel="apple-touch-icon" href="./assets/enchanted_book.png?v=2">
 <style>
@@ -96,7 +97,8 @@ body:has(#item-dialog:not(.wizard-hidden)){overflow:hidden}
 </head>
 <body>
 <div class="wrap">
-<header><div class="logo"><div class="logo-icon">✦</div>Enchantly</div><div class="head-right"><span class="pill">✧ Minecraft Java</span><select id="language" class="lang" aria-label="Idioma"><option value="es">🇲🇽 Español</option><option value="en">🇺🇸 English</option></select></div></header>
+<header><div class="logo"><div class="logo-icon">✦</div>Enchantly</div><div class="head-right"><span class="pill">✧ Minecraft Java</span><select id="language" class="lang" aria-label="Language / Idioma">
+<option value="es">🇲🇽 Español</option><option value="en">🇺🇸 English</option><option value="pt">🇧🇷 Português (BR)</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="it">🇮🇹 Italiano</option><option value="ru">🇷🇺 Русский</option><option value="pl">🇵🇱 Polski</option><option value="ja">🇯🇵 日本語</option><option value="zh">🇨🇳 简体中文</option></select></div></header>
 <section class="hero"><div class="eyebrow" data-i="eyebrow">✦ ENCANTAMIENTOS SIN DESPERDICIAR XP</div><h1><span data-i="heroA">Tu equipo.</span><br><span class="gradient" data-i="heroB">Menos niveles.</span></h1><p data-i="heroText">Elige tu objeto y sus encantamientos. Enchantly encuentra el mejor orden para combinarlos en el yunque.</p></section>
 
 <main id="wizard">
@@ -209,12 +211,22 @@ spriteAtlas.onload=()=>{
 
 };
 spriteAtlas.src='assets/enchantly-items.png';
-let language=localStorage.getItem('enchantly-lang')||((navigator.language||'es').toLowerCase().startsWith('es')?'es':'en'),chosen='sword',selected=new Map(),lastSteps=[],lastCost=0,lastPoints=0;
-if(!I[language])language='en';
+const localePacks=window.ENCHANTLY_LANGUAGES||{};
+const supportedLangs=Object.keys(localePacks);
+function normalizeLocale(raw){
+ const tag=String(raw||'en').toLowerCase().split(/[-_]/)[0];
+ return supportedLangs.includes(tag)?tag:'en';
+}
+function browserLocale(){
+ const primary=(navigator.languages&&navigator.languages[0])||navigator.language||'en';
+ return normalizeLocale(primary);
+}
+let language=(localStorage.getItem('enchantly-lang')&&supportedLangs.includes(localStorage.getItem('enchantly-lang')))?localStorage.getItem('enchantly-lang'):browserLocale(),chosen='sword',selected=new Map(),lastSteps=[],lastCost=0,lastPoints=0;
+function l10(key){return localePacks[language]?.ui?.[key]||localePacks.en?.ui?.[key]||key}
 const q=id=>document.getElementById(id);
-function t(key){return I[language][key]||key}
-function nameItem(key){const x=items.find(a=>a[0]===key);return x?(language==='es'?x[2]:x[3]):key}
-function ename(e){return language==='es'?e[1]:e[2]}
+function t(key){return l10(key)!==key?l10(key):(I[language]?.[key]||I.en[key]||key)}
+function nameItem(key){const x=items.find(a=>a[0]===key);return localePacks[language]?.items?.[key]|| (x?(language==='es'?x[2]:x[3]):key)}
+function ename(e){return localePacks[language]?.ench?.[e[0]]||(language==='es'?e[1]:e[2])}
 function roman(n){return ['','I','II','III','IV','V'][n]||String(n)}
 function costPenalty(uses){return Math.pow(2,uses)-1}
 function xpPointsFor(level){if(level<=16)return level*level+6*level;if(level<=31)return 2.5*level*level-40.5*level+360;return 4.5*level*level-162.5*level+2220}
@@ -222,7 +234,7 @@ function xpForStep(level){return Math.round(xpPointsFor(level))}
 function translate(){document.documentElement.lang=language;q('language').value=language;document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i)});q('search').placeholder=t('search');renderItems();renderEnchants();if(lastSteps.length)showResult()}
 function renderItems(){q('items').replaceChildren(...items.map(x=>{const b=document.createElement('button');b.type='button';b.className='item'+(chosen===x[0]?' active':'');b.setAttribute('aria-pressed',chosen===x[0]);b.innerHTML='<span class="glyph"><img class="item-texture" alt="" src="'+spriteData[items.findIndex(v=>v[0]===x[0])]+'"></span><span></span>';b.lastChild.textContent=nameItem(x[0]);b.onclick=()=>{chosen=x[0];selected.clear();hideResult();renderItems();renderEnchants()};return b}))}
 function available(){return E.filter(e=>e[5].split(' ').includes(chosen))}
-function renderEnchants(){const s=q('search').value.trim().toLowerCase();const filtered=available().filter(e=>(ename(e)+' '+e[2]+' '+e[1]).toLowerCase().includes(s));const box=q('enchants');box.replaceChildren();filtered.forEach(e=>{const active=selected.has(e[0]);const b=document.createElement('button');b.type='button';b.className='enchant'+(active?' active':'');b.setAttribute('aria-pressed',String(active));const level=selected.get(e[0])||e[3];b.innerHTML='<span class="book"><img class="book-texture" alt="" src="assets/enchanted_book.png?v=2" width="40" height="40"></span><span class="names"><strong></strong><small></small></span><span class="check">'+(active?'✓':'')+'</span>';b.querySelector('strong').textContent=ename(e);b.querySelector('small').textContent=roman(level)+(e[3]>1?' / '+roman(e[3]):'');b.onclick=()=>{if(active)selected.delete(e[0]);else{const conflict=available().find(other=>selected.has(other[0])&&incompatible(e,other));if(conflict){notify(t('conflict')+' '+ename(e)+' / '+ename(conflict));return}selected.set(e[0],e[3])}hideResult();renderEnchants()};box.appendChild(b);if(active&&e[3]>1){const control=document.createElement('select');control.className='level-select';control.setAttribute('aria-label',ename(e));control.style.cssText='background:#201b33;color:#e7dafa;border:1px solid #6e5395;border-radius:8px;padding:5px;margin-left:0;min-width:55px';for(let n=1;n<=e[3];n++){const o=document.createElement('option');o.value=n;o.textContent=roman(n);o.selected=n===level;control.appendChild(o)}control.onchange=ev=>{selected.set(e[0],Number(ev.target.value));hideResult();renderEnchants()};b.querySelector('.check').remove();b.appendChild(control)}});if(!filtered.length){const msg=document.createElement('div');msg.className='empty-filter';msg.textContent=t('searched');box.appendChild(msg)}q('selectedCount').textContent=selected.size+' '+t('selected')}
+function renderEnchants(){const s=q('search').value.trim().toLocaleLowerCase();const filtered=available().filter(e=>(ename(e)+' '+e[2]+' '+e[1]).toLocaleLowerCase().includes(s));const box=q('enchants');box.replaceChildren();filtered.forEach(e=>{const active=selected.has(e[0]);const b=document.createElement('button');b.type='button';b.className='enchant'+(active?' active':'');b.setAttribute('aria-pressed',String(active));const level=selected.get(e[0])||e[3];b.innerHTML='<span class="book"><img class="book-texture" alt="" src="assets/enchanted_book.png?v=2" width="40" height="40"></span><span class="names"><strong></strong><small></small></span><span class="check">'+(active?'✓':'')+'</span>';b.querySelector('strong').textContent=ename(e);b.querySelector('small').textContent=roman(level)+(e[3]>1?' / '+roman(e[3]):'');b.onclick=()=>{if(active)selected.delete(e[0]);else{const conflict=available().find(other=>selected.has(other[0])&&incompatible(e,other));if(conflict){notify(t('conflict')+' '+ename(e)+' / '+ename(conflict));return}selected.set(e[0],e[3])}hideResult();renderEnchants()};box.appendChild(b);if(active&&e[3]>1){const control=document.createElement('select');control.className='level-select';control.setAttribute('aria-label',ename(e));control.style.cssText='background:#201b33;color:#e7dafa;border:1px solid #6e5395;border-radius:8px;padding:5px;margin-left:0;min-width:55px';for(let n=1;n<=e[3];n++){const o=document.createElement('option');o.value=n;o.textContent=roman(n);o.selected=n===level;control.appendChild(o)}control.onchange=ev=>{selected.set(e[0],Number(ev.target.value));hideResult();renderEnchants()};b.querySelector('.check').remove();b.appendChild(control)}});if(!filtered.length){const msg=document.createElement('div');msg.className='empty-filter';msg.textContent=t('searched');box.appendChild(msg)}q('selectedCount').textContent=selected.size+' '+t('selected')}
 function incompatible(a,b){if(a[6]&&a[6]===b[6])return true;return (a[0]==='riptide'&&b[0]==='channeling')||(b[0]==='riptide'&&a[0]==='channeling')}
 function hideResult(){q('results').classList.remove('visible');q('resultEmpty').classList.remove('hidden');lastSteps=[]}
 function notify(message){q('resultEmpty').classList.remove('hidden');q('results').classList.add('visible');q('results').classList.add('hidden');q('resultEmpty').querySelector('p').textContent=message;setTimeout(()=>q('results').classList.remove('hidden'),0)}
@@ -232,7 +244,7 @@ function notify(message){q('resultEmpty').classList.remove('hidden');q('results'
 function formatAnvilPart(part,ench){
  const enchantments=ench.filter((e,index)=>(part.mask&(1<<index))!==0).map(e=>e.name+' '+roman(e.level));
  const gear=part.kind==='gear';
- return {kind:part.kind,mask:part.mask,uses:part.uses,title:gear?nameItem(chosen):(enchantments.length===1?enchantments[0]:(language==='en'?'Enchanted Book':'Libro encantado')),enchantments:enchantments}
+ return {kind:part.kind,mask:part.mask,uses:part.uses,title:gear?nameItem(chosen):(enchantments.length===1?enchantments[0]:t('book')),enchantments:enchantments}
 }
 function solve(){
  const ench=Array.from(selected).map(([id,level])=>{const e=E.find(x=>x[0]===id);return{id,level,cost:e[4]*level,name:ename(e)}});const n=ench.length;
@@ -303,21 +315,21 @@ const el=id=>document.getElementById(id);
 const category={sword:'combat',bow:'combat',crossbow:'combat',trident:'combat',mace:'combat',pickaxe:'tools',axe:'tools',shovel:'tools',hoe:'tools',helmet:'armor',chestplate:'armor',leggings:'armor',boots:'armor',elytra:'armor',fishing:'other'};
 const spriteKeys=items.slice(0,15).map(x=>x[0]),rotation=['sword','pickaxe','boots','trident','bow','mace','elytra','chestplate'];
 let carousel=0,interval=null,tab='all',open=false;
-const labels=()=>language==='en'?['All','Combat','Tools','Armor','Other']:['Todos','Combate','Herramientas','Armadura','Otros'];
+const labels=()=>['all','combat','tools','armor','other'].map(key=>l10(key));
 function icon(key){const files={mace:'mace',elytra:'elytra',fishing:'fishing_rod'};if(files[key])return '<img class="wizard-standalone-icon" draggable="false" alt="" src="assets/'+files[key]+'.png?v=3">';const idx=spriteKeys.indexOf(key);if(idx<0)return '<span class="wizard-emoji">✦</span>';const x=idx%4,y=Math.floor(idx/4);return '<span class="wizard-icon" style="background-position:'+((x*100)/3)+'% '+((y*100)/3)+'%"></span>'}
-function itemName(key){const i=items.find(x=>x[0]===key);return i?(language==='en'?i[3]:i[2]):key}
+function itemName(key){return nameItem(key)}
 function renderDots(){el('hero-dots').innerHTML=rotation.map((key,i)=>'<i class="'+(i===carousel?'on':'')+'"></i>').join('')}
 function nextPreview(noAnim=false){const key=rotation[carousel],art=el('hero-art'),name=el('hero-name');const update=()=>{art.innerHTML=icon(key);name.textContent=itemName(key);art.classList.remove('changing');name.classList.remove('changing');renderDots()};if(noAnim){update();return}art.classList.add('changing');name.classList.add('changing');setTimeout(update,190)}
 function begin(){if(interval)clearInterval(interval);interval=setInterval(()=>{if(!open&&!document.hidden&&!el('stage-one').classList.contains('wizard-hidden')){carousel=(carousel+1)%rotation.length;nextPreview()}},3000)}
 function stage(n){for(let i=1;i<=3;i++)el('stage-'+['','one','two','three'][i]).classList.toggle('wizard-hidden',i!==n);if(n===1)begin();else clearInterval(interval);window.scrollTo({top:0,behavior:'smooth'})}
-function gallery(){const search=el('item-search').value.trim().toLowerCase(),area=el('item-gallery');area.replaceChildren();for(const i of items){if(tab!=='all'&&category[i[0]]!==tab)continue;if(!(i[2]+' '+i[3]).toLowerCase().includes(search))continue;const b=document.createElement('button');b.className='gallery-card';b.type='button';b.innerHTML=icon(i[0])+'<strong></strong>';b.querySelector('strong').textContent=itemName(i[0]);b.onclick=()=>choose(i[0]);area.appendChild(b)}if(!area.childElementCount){const m=document.createElement('p');m.textContent='No hay resultados';area.appendChild(m)}}
+function gallery(){const search=el('item-search').value.trim().toLowerCase(),area=el('item-gallery');area.replaceChildren();for(const i of items){if(tab!=='all'&&category[i[0]]!==tab)continue;if(!(i[2]+' '+i[3]+' '+itemName(i[0])).toLocaleLowerCase().includes(search))continue;const b=document.createElement('button');b.className='gallery-card';b.type='button';b.innerHTML=icon(i[0])+'<strong></strong>';b.querySelector('strong').textContent=itemName(i[0]);b.onclick=()=>choose(i[0]);area.appendChild(b)}if(!area.childElementCount){const m=document.createElement('p');m.textContent=l10('noResults');area.appendChild(m)}}
 function tabs(){const keys=['all','combat','tools','armor','other'];el('item-tabs').replaceChildren(...keys.map((k,i)=>{const b=document.createElement('button');b.type='button';b.className=tab===k?'on':'';b.textContent=labels()[i];b.onclick=()=>{tab=k;tabs();gallery()};return b}))}
 function showGallery(){open=true;tab='all';el('item-search').value='';tabs();gallery();el('item-dialog').classList.remove('wizard-hidden');el('dialog-close').focus()}
 function closeGallery(){open=false;el('item-dialog').classList.add('wizard-hidden')}
 function choose(key){closeGallery();chosen=key;selected.clear();el('wizard-uses').value='0';el('wizard-mode').value='levels';el('chosen-art').innerHTML=icon(key);el('chosen-name').textContent=itemName(key);el('result-item').innerHTML=icon(key)+'<strong>'+itemName(key)+'</strong>';renderEnch();stage(2)}
 function renderEnch(){const box=el('wizard-enchants'),prev=box.scrollTop;box.replaceChildren();for(const e of available()){const active=selected.has(e[0]);const row=document.createElement('div');row.className='ench-entry'+(active?' chosen':'');const b=document.createElement('button');b.className='ench-row';b.type='button';b.setAttribute('aria-expanded',String(active));b.innerHTML='<span class="ench-book"><img src="assets/enchanted_book.png?v=2" alt=""></span><span class="ench-label"><strong></strong><small></small></span><span class="ench-check">'+(active?'✓':'')+'</span>';b.querySelector('strong').textContent=ename(e);b.querySelector('small').textContent=(active?roman(selected.get(e[0]))+' / ':'')+roman(e[3]);b.onclick=()=>{if(active)selected.delete(e[0]);else{const conf=E.find(other=>selected.has(other[0])&&incompatible(e,other));if(conf){b.animate([{transform:'translateX(0)'},{transform:'translateX(6px)'},{transform:'translateX(-6px)'},{transform:'translateX(0)'}],{duration:240});return}selected.set(e[0],e[3])}renderEnch()};row.appendChild(b);
-if(active&&e[3]>1){const levels=document.createElement('div');levels.className='ench-levels';const label=document.createElement('span');label.textContent=language==='en'?'Level:':'Nivel:';levels.appendChild(label);for(let i=1;i<=e[3];i++){const c=document.createElement('button');c.type='button';c.textContent=roman(i);c.className=i===selected.get(e[0])?'on':'';c.setAttribute('aria-pressed',String(i===selected.get(e[0])));c.onclick=()=>{selected.set(e[0],i);renderEnch()};levels.appendChild(c)}row.appendChild(levels)}box.appendChild(row)}
-box.scrollTop=prev;el('ench-count').textContent=selected.size;el('ench-selection').textContent=selected.size+(language==='en'?' selected':' seleccionados');el('wizard-calc').disabled=!selected.size}
+if(active&&e[3]>1){const levels=document.createElement('div');levels.className='ench-levels';const label=document.createElement('span');label.textContent=l10('level')+':';levels.appendChild(label);for(let i=1;i<=e[3];i++){const c=document.createElement('button');c.type='button';c.textContent=roman(i);c.className=i===selected.get(e[0])?'on':'';c.setAttribute('aria-pressed',String(i===selected.get(e[0])));c.onclick=()=>{selected.set(e[0],i);renderEnch()};levels.appendChild(c)}row.appendChild(levels)}box.appendChild(row)}
+box.scrollTop=prev;el('ench-count').textContent=selected.size;el('ench-selection').textContent=selected.size+' '+l10('selected');el('wizard-calc').disabled=!selected.size}
 function anvilSlot(part,side){
  const wrapper=document.createElement('div');wrapper.className='anvil-ingredient';
  const slot=document.createElement('div');slot.className='anvil-slot'+(part.mask?' enchanted':'');
@@ -339,17 +351,17 @@ function anvilSlot(part,side){
 function renderAnvilStep(step,index){
  const d=document.createElement('article');d.className='wizard-step anvil-step';
  const head=document.createElement('div');head.className='wizard-step-top';
- const label=document.createElement('span');label.textContent=(language==='en'?'STEP ':'PASO ')+String(index+1).padStart(2,'0');
- const cost=document.createElement('span');cost.className='anvil-level-cost';cost.textContent=step.spend+' '+(language==='en'?'levels':'niveles');
+ const label=document.createElement('span');label.textContent=l10('step')+' '+String(index+1).padStart(2,'0');
+ const cost=document.createElement('span');cost.className='anvil-level-cost';cost.textContent=step.spend+' '+l10('cost');
  head.append(label,cost);
  const grid=document.createElement('div');grid.className='anvil-equation';
- grid.appendChild(anvilSlot(step.left,language==='en'?'Left':'Izquierda'));
+ grid.appendChild(anvilSlot(step.left,l10('left')));
  const plus=document.createElement('span');plus.className='anvil-operator';plus.textContent='+';
  grid.appendChild(plus);
- grid.appendChild(anvilSlot(step.right,language==='en'?'Right':'Derecha'));
+ grid.appendChild(anvilSlot(step.right,l10('right')));
  const arrow=document.createElement('span');arrow.className='anvil-operator anvil-arrow';arrow.textContent='➜';
  grid.appendChild(arrow);
- grid.appendChild(anvilSlot(step.result,language==='en'?'Result':'Resultado'));
+ grid.appendChild(anvilSlot(step.result,l10('result')));
  d.append(head,grid);
  const progress=document.createElement('div');progress.className='anvil-step-foot';
  progress.textContent=step.result.enchantments.join(' · ');
@@ -362,7 +374,7 @@ function compute(){
  const r=solve(),stats=el('wizard-stats'),steps=el('wizard-steps'),failure=!r||r.failed;
  stats.replaceChildren();steps.replaceChildren();
  const values=[failure?'—':r.total,failure?'—':r.steps.length];
- const titles=language==='en'?['Levels','Operations']:['Niveles','Operaciones'];
+ const titles=[l10('levels'),l10('operations')];
  for(let i=0;i<2;i++){
    const box=document.createElement('div');box.className='wizard-stat';
    const strong=document.createElement('strong');strong.textContent=values[i];
@@ -370,19 +382,68 @@ function compute(){
    box.append(strong,small);stats.appendChild(box)
  }
  el('wizard-status').hidden=!failure;
- el('wizard-status').textContent=language==='en'
-  ?'No combination under 40 levels per operation. Try fewer books or a fresh item.'
-  :'No hay una ruta válida de menos de 40 niveles por operación. Prueba con menos libros o un objeto nuevo.';
+ el('wizard-status').textContent=l10('noRoute');
  el('wizard-copy').hidden=failure;
- el('wizard-guide-title').textContent=language==='en'?'Combination order':'Orden de combinación';
- el('wizard-guide-subtitle').textContent=language==='en'?'Place each ingredient on the indicated side':'Coloca cada objeto en el lado indicado';
+ el('wizard-guide-title').textContent=l10('stepsTitle');
+ el('wizard-guide-subtitle').textContent=l10('stepsHint');
  if(!failure){
    lastSteps=r.steps;lastCost=r.total;lastPoints=r.points;
    r.steps.forEach((step,index)=>steps.appendChild(renderAnvilStep(step,index)))
  }else{lastSteps=[]}
  stage(3)
 }
-el('show-gallery').onclick=showGallery;el('change-item').onclick=showGallery;el('dialog-close').onclick=closeGallery;el('dialog-shade').onclick=closeGallery;el('item-search').oninput=gallery;el('go-back').onclick=()=>stage(1);el('wizard-edit').onclick=()=>stage(2);el('wizard-new-item').onclick=()=>{selected.clear();lastSteps=[];lastCost=0;lastPoints=0;el('wizard-uses').value='0';el('wizard-mode').value='levels';el('uses').value='0';el('optimize').value='levels';renderEnch();stage(1)};el('wipe-enchants').onclick=()=>{selected.clear();renderEnch()};el('wizard-calc').onclick=compute;el('wizard-copy').onclick=()=>{const v=lastSteps.map((s,i)=>(i+1)+'. '+s.left.title+' ['+s.left.enchantments.join(', ')+'] + '+s.right.title+' ['+s.right.enchantments.join(', ')+'] → '+s.result.title+' ['+s.result.enchantments.join(', ')+'] = '+s.spend+' niveles').join('\n');navigator.clipboard.writeText(v).then(()=>{el('wizard-copy').textContent='¡Copiado!';setTimeout(()=>el('wizard-copy').textContent='Copiar pasos ↗',1300)}).catch(()=>prompt('Copiar:',v))};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)closeGallery()});el('show-gallery').onmouseenter=()=>clearInterval(interval);el('show-gallery').onmouseleave=begin;
-nextPreview(true);stage(1);
+el('show-gallery').onclick=showGallery;el('change-item').onclick=showGallery;el('dialog-close').onclick=closeGallery;el('dialog-shade').onclick=closeGallery;el('item-search').oninput=gallery;el('go-back').onclick=()=>stage(1);el('wizard-edit').onclick=()=>stage(2);el('wizard-new-item').onclick=()=>{selected.clear();lastSteps=[];lastCost=0;lastPoints=0;el('wizard-uses').value='0';el('wizard-mode').value='levels';el('uses').value='0';el('optimize').value='levels';renderEnch();stage(1)};el('wipe-enchants').onclick=()=>{selected.clear();renderEnch()};el('wizard-calc').onclick=compute;el('wizard-copy').onclick=()=>{const v=lastSteps.map((s,i)=>(i+1)+'. '+l10('left')+': '+s.left.title+' ['+s.left.enchantments.join(', ')+'] + '+l10('right')+': '+s.right.title+' ['+s.right.enchantments.join(', ')+'] → '+s.result.title+' ['+s.result.enchantments.join(', ')+'] = '+s.spend+' '+l10('cost')).join('\n');navigator.clipboard.writeText(v).then(()=>{el('wizard-copy').textContent=l10('copied');setTimeout(()=>el('wizard-copy').textContent=l10('copySteps'),1300)}).catch(()=>prompt(l10('copySteps'),v))};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)closeGallery()});el('show-gallery').onmouseenter=()=>clearInterval(interval);el('show-gallery').onmouseleave=begin;
+function localizeWizard(){
+ const L=l10;
+ const set=(selector,key)=>{const node=document.querySelector(selector);if(node)node.textContent=L(key)};
+ function title(selector,a,b){
+  const node=document.querySelector(selector);
+  if(!node)return;
+  node.replaceChildren(document.createTextNode(L(a)+' '));
+  const em=document.createElement('em');em.textContent=L(b);node.appendChild(em)
+ }
+ title('#stage-one h1','welcomeA','welcomeB');
+ title('#stage-two h1','questionA','questionB');
+ title('#stage-three h1','readyA','readyB');
+ const labels=[
+  ['#stage-one>p','chooseHelp'],
+  ['#show-gallery small','clickToChoose'],
+  ['#stage-one .wizard-footnote','heroNote'],
+  ['#go-back','changeItem'],
+  ['#stage-two .wizard-kicker','stepTwo'],
+  ['#change-item small','editItem'],
+  ['.ench-heading strong','available'],
+  ['.ench-heading small','chooseLevel'],
+  ['#wipe-enchants','clear'],
+  ['.wizard-options summary','advanced'],
+  ['#wizard-calc','calculate'],
+  ['#wizard-edit','editEnchantments'],
+  ['#stage-three .wizard-kicker','resultKicker'],
+  ['#wizard-guide-title','stepsTitle'],
+  ['#wizard-guide-subtitle','stepsHint'],
+  ['#wizard-copy','copySteps'],
+  ['#wizard-new-item','anotherItem'],
+  ['#stage-three .wizard-footnote','anvilOrder'],
+  ['#item-dialog .wizard-kicker','selectKicker'],
+  ['#item-dialog h2','selectTitle']
+ ];
+ for(const [selector,key] of labels)set(selector,key);
+ const uses=document.querySelector('.wizard-fields label:first-child');
+ const mode=document.querySelector('.wizard-fields label:nth-child(2)');
+ if(uses)uses.firstChild.textContent=L('previousUses');
+ if(mode)mode.firstChild.textContent=L('optimization');
+ el('wizard-mode').options[0].textContent=L('fewerLevels');
+ el('wizard-mode').options[1].textContent=L('fewerPoints');
+ el('item-search').placeholder=L('searchItem');
+ el('dialog-close').setAttribute('aria-label',L('close'));
+ el('item-dialog').setAttribute('aria-label',L('selectTitle'));
+ el('show-gallery').setAttribute('aria-label',L('selectTitle'));
+ el('chosen-name').textContent=itemName(chosen);
+ const prev=el('stage-three').classList.contains('wizard-hidden');
+ nextPreview(true);tabs();gallery();renderEnch();
+ if(!prev&&selected.size)compute();
+}
+el('language').addEventListener('change',()=>localizeWizard());
+nextPreview(true);localizeWizard();stage(1);
 })();
 </script></body></html>
