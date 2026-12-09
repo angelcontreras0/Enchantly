@@ -63,7 +63,7 @@ body:has(#item-dialog:not(.wizard-hidden)){overflow:hidden}
 .gallery-card{background:#23202e;border:1px solid #3a3147;border-radius:12px;color:white;min-height:105px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:10px 4px}
 .gallery-card:hover{background:#3a2e4c;border-color:#b28ae6}.gallery-card strong{font-size:11px;line-height:1.25}
 @media(max-width:640px){#wizard{min-height:calc(100svh - 105px);padding:30px 5px}.wizard-stage h1{font-size:34px}.dialog-panel{padding:17px}#item-gallery{grid-template-columns:repeat(3,1fr)}.wizard-back{margin-bottom:13px}.ench-scroll{max-height:39svh}.ench-levels{padding-left:12px}}
-</style>
+.wizard-standalone-icon{width:80px;height:80px;object-fit:contain;image-rendering:pixelated;display:block;filter:drop-shadow(0 5px 4px #0005)}.gallery-card .wizard-standalone-icon{width:64px;height:64px}.selected-tile .wizard-standalone-icon,#result-item .wizard-standalone-icon{width:52px;height:52px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -258,13 +258,10 @@ translate();
 (function(){
 const el=id=>document.getElementById(id);
 const category={sword:'combat',bow:'combat',crossbow:'combat',trident:'combat',mace:'combat',pickaxe:'tools',axe:'tools',shovel:'tools',hoe:'tools',helmet:'armor',chestplate:'armor',leggings:'armor',boots:'armor',elytra:'armor',fishing:'other'};
-const extra=[['shears','✂️','Tijeras','Shears','tools'],['flint_steel','🔥','Mechero','Flint and Steel','tools'],['brush','🖌️','Pincel','Brush','tools'],['turtle_helmet','🐢','Caparazón de tortuga','Turtle Shell','armor'],['carrot_stick','🥕','Caña con zanahoria','Carrot on a Stick','other'],['warped_stick','🍄','Caña con hongo distorsionado','Warped Fungus on a Stick','other'],['spear','🗡️','Lanza','Spear','combat'],['shield','🛡️','Escudo','Shield','combat']];
-for(const a of extra){items.push(a);category[a[0]]=a[4]}
-for(const e of E){if(e[0]==='mending'||e[0]==='unbreaking')e[5]+=' shears flint_steel brush turtle_helmet carrot_stick warped_stick spear shield';if('protection fire_protection blast_protection projectile_protection thorns respiration aqua_affinity'.split(' ').includes(e[0]))e[5]+=' turtle_helmet';if('sharpness smite bane knockback fire_aspect looting'.split(' ').includes(e[0]))e[5]+=' spear'}
 const spriteKeys=items.slice(0,15).map(x=>x[0]),rotation=['sword','pickaxe','boots','trident','bow','mace','elytra','chestplate'];
 let carousel=0,interval=null,tab='all',open=false;
 const labels=()=>language==='en'?['All','Combat','Tools','Armor','Other']:['Todos','Combate','Herramientas','Armadura','Otros'];
-function icon(key){const idx=spriteKeys.indexOf(key);if(idx<0)return '<span class="wizard-emoji">'+(extra.find(x=>x[0]===key)?.[1]||'✦')+'</span>';const size=80,x=idx%4,y=Math.floor(idx/4);return '<span class="wizard-icon" style="background-position:'+((x*100)/3)+'% '+((y*100)/3)+'%"></span>'}
+function icon(key){const files={mace:'mace',elytra:'elytra',fishing:'fishing_rod'};if(files[key])return '<img class="wizard-standalone-icon" draggable="false" alt="" src="assets/'+files[key]+'.png?v=3">';const idx=spriteKeys.indexOf(key);if(idx<0)return '<span class="wizard-emoji">✦</span>';const x=idx%4,y=Math.floor(idx/4);return '<span class="wizard-icon" style="background-position:'+((x*100)/3)+'% '+((y*100)/3)+'%"></span>'}
 function itemName(key){const i=items.find(x=>x[0]===key);return i?(language==='en'?i[3]:i[2]):key}
 function renderDots(){el('hero-dots').innerHTML=rotation.map((key,i)=>'<i class="'+(i===carousel?'on':'')+'"></i>').join('')}
 function nextPreview(noAnim=false){const key=rotation[carousel],art=el('hero-art'),name=el('hero-name');const update=()=>{art.innerHTML=icon(key);name.textContent=itemName(key);art.classList.remove('changing');name.classList.remove('changing');renderDots()};if(noAnim){update();return}art.classList.add('changing');name.classList.add('changing');setTimeout(update,190)}
