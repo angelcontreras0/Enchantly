@@ -5,6 +5,8 @@
 <meta name="theme-color" content="#11131c">
 <meta name="description" content="Enchantly: encuentra el mejor orden para combinar encantamientos de Minecraft Java sin desperdiciar niveles.">
 <title>Enchantly</title>
+<link rel="icon" type="image/png" href="./assets/enchanted_book.png?v=2">
+<link rel="apple-touch-icon" href="./assets/enchanted_book.png?v=2">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 :root{color-scheme:dark;--bg:#0b0d13;--panel:#141722;--panel2:#1b1f2d;--border:#292d3c;--text:#f3f2ff;--muted:#999bae;--purple:#aa8bff;--purple2:#7554d6;--green:#9ce4ae;--red:#ff9a9e;--radius:20px}
@@ -90,7 +92,7 @@ body:has(#item-dialog:not(.wizard-hidden)){overflow:hidden}
 .anvil-enchantment-list{font-size:10px;line-height:1.4;color:#bba0e7;overflow-wrap:anywhere}
 .anvil-step-foot{font-size:11px;color:#c4a8e5;line-height:1.5;text-align:center;background:#2b2339;border:1px solid #423451;border-radius:9px;padding:9px;margin-top:14px;overflow-wrap:anywhere}
 @media(max-width:640px){.wizard-step.anvil-step{padding:13px 8px}.anvil-equation{grid-template-columns:minmax(0,1fr) 13px minmax(0,1fr) 18px minmax(0,1fr);gap:2px}.anvil-slot{width:52px;height:52px;border-width:2px}.anvil-slot .wizard-icon{width:41px;height:41px;background-size:164px 164px}.anvil-slot .wizard-standalone-icon,.anvil-book-image{width:41px;height:41px}.anvil-operator{height:52px;font-size:16px}.anvil-operator.anvil-arrow{font-size:17px}.anvil-ingredient-label{font-size:10px}.anvil-caption{font-size:9px}.anvil-steps-intro small{flex-basis:100%}}
-</style>
+.wizard-new-item{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:15px 18px;margin-top:-3px;border-radius:13px;background:#211b2d;border:1px solid #6f578c;color:#d7c0ff;font-weight:800;font-size:13px;transition:background .2s,border-color .2s,transform .2s}.wizard-new-item:hover{background:#30243e;border-color:#b698ef;transform:translateY(-2px)}.wizard-new-item span{font-size:17px}.wizard-new-item:focus-visible{outline:2px solid #d4b6ff;outline-offset:3px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -121,7 +123,8 @@ body:has(#item-dialog:not(.wizard-hidden)){overflow:hidden}
 <button class="wizard-back" id="wizard-edit">← Editar encantamientos</button><div class="wizard-kicker">✦ RESULTADO</div>
 <h1>Tu plan está <em>listo.</em></h1><div class="wizard-result-item" id="result-item"></div>
 <div class="wizard-stats" id="wizard-stats"></div><div id="wizard-status" class="wizard-error" hidden></div><div class="wizard-steps-intro"><span>✦</span><strong id="wizard-guide-title">Orden de combinación</strong><small id="wizard-guide-subtitle">Coloca cada objeto en el lado indicado</small></div><div class="wizard-steps" id="wizard-steps"></div>
-<button class="wizard-primary" id="wizard-copy">Copiar pasos ↗</button><p class="wizard-footnote">El orden izquierdo + derecho del yunque importa.</p>
+<button class="wizard-primary" id="wizard-copy">Copiar pasos ↗</button>
+<button type="button" class="wizard-new-item" id="wizard-new-item">✦ Encantar otro objeto <span aria-hidden="true">→</span></button><p class="wizard-footnote">El orden izquierdo + derecho del yunque importa.</p>
 </section>
 </main>
 <div id="item-dialog" class="wizard-hidden" role="dialog" aria-modal="true" aria-label="Galería de objetos">
@@ -379,7 +382,7 @@ function compute(){
  }else{lastSteps=[]}
  stage(3)
 }
-el('show-gallery').onclick=showGallery;el('change-item').onclick=showGallery;el('dialog-close').onclick=closeGallery;el('dialog-shade').onclick=closeGallery;el('item-search').oninput=gallery;el('go-back').onclick=()=>stage(1);el('wizard-edit').onclick=()=>stage(2);el('wipe-enchants').onclick=()=>{selected.clear();renderEnch()};el('wizard-calc').onclick=compute;el('wizard-copy').onclick=()=>{const v=lastSteps.map((s,i)=>(i+1)+'. '+s.left.title+' ['+s.left.enchantments.join(', ')+'] + '+s.right.title+' ['+s.right.enchantments.join(', ')+'] → '+s.result.title+' ['+s.result.enchantments.join(', ')+'] = '+s.spend+' niveles').join('\n');navigator.clipboard.writeText(v).then(()=>{el('wizard-copy').textContent='¡Copiado!';setTimeout(()=>el('wizard-copy').textContent='Copiar pasos ↗',1300)}).catch(()=>prompt('Copiar:',v))};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)closeGallery()});el('show-gallery').onmouseenter=()=>clearInterval(interval);el('show-gallery').onmouseleave=begin;
+el('show-gallery').onclick=showGallery;el('change-item').onclick=showGallery;el('dialog-close').onclick=closeGallery;el('dialog-shade').onclick=closeGallery;el('item-search').oninput=gallery;el('go-back').onclick=()=>stage(1);el('wizard-edit').onclick=()=>stage(2);el('wizard-new-item').onclick=()=>{selected.clear();lastSteps=[];lastCost=0;lastPoints=0;el('wizard-uses').value='0';el('wizard-mode').value='levels';el('uses').value='0';el('optimize').value='levels';renderEnch();stage(1)};el('wipe-enchants').onclick=()=>{selected.clear();renderEnch()};el('wizard-calc').onclick=compute;el('wizard-copy').onclick=()=>{const v=lastSteps.map((s,i)=>(i+1)+'. '+s.left.title+' ['+s.left.enchantments.join(', ')+'] + '+s.right.title+' ['+s.right.enchantments.join(', ')+'] → '+s.result.title+' ['+s.result.enchantments.join(', ')+'] = '+s.spend+' niveles').join('\n');navigator.clipboard.writeText(v).then(()=>{el('wizard-copy').textContent='¡Copiado!';setTimeout(()=>el('wizard-copy').textContent='Copiar pasos ↗',1300)}).catch(()=>prompt('Copiar:',v))};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)closeGallery()});el('show-gallery').onmouseenter=()=>clearInterval(interval);el('show-gallery').onmouseleave=begin;
 nextPreview(true);stage(1);
 })();
 </script></body></html>
